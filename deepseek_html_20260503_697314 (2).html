@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ক্বিরাতুল কোরআন ইসলামিয়া মাদরাসা - সম্পূর্ণ ফলাফল ব্যবস্থাপনা</title>
+    <link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'SolaimanLipi', 'Bangla', Arial, sans-serif; }
+        body { background: #f0f2f5; }
+        .public-page, .admin-panel, .teacher-panel { max-width: 1400px; margin: 0 auto; background: white; min-height: 100vh; }
+        .header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 25px; text-align: center; }
+        .login-buttons { position: fixed; top: 15px; right: 15px; z-index: 1000; display: flex; gap: 10px; }
+        .login-buttons button { padding: 8px 20px; border: none; border-radius: 30px; cursor: pointer; font-weight: bold; }
+        .login-buttons button:first-child { background: #2ecc71; color: white; }
+        .login-buttons button:last-child { background: #3498db; color: white; }
+        .filter-bar { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin: 20px; padding: 20px; background: #f8f9fa; border-radius: 15px; }
+        .filter-bar select, .filter-bar input, .filter-bar button { padding: 10px 15px; border: 1px solid #ddd; border-radius: 8px; }
+        .filter-bar button { background: #2a5298; color: white; border: none; cursor: pointer; }
+        .results-table { overflow-x: auto; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 12px 8px; text-align: center; vertical-align: middle; }
+        th { background: #2c3e50; color: white; }
+        .contact-info { background: #e8f4fc; padding: 20px; margin: 20px; border-radius: 10px; text-align: center; line-height: 1.8; }
+        .footer { text-align: center; padding: 20px; background: #1e3c72; color: white; }
+        .notice-board { background: #fff3cd; border-left: 5px solid #f39c12; padding: 15px; margin: 20px; border-radius: 10px; }
+        .notice-item { background: white; padding: 10px; margin: 8px 0; border-radius: 8px; border: 1px solid #ffc107; }
+        .admin-panel, .teacher-panel { background: white; }
+        .panel-header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .tabs { display: flex; gap: 5px; margin: 0 20px; flex-wrap: wrap; border-bottom: 1px solid #ddd; }
+        .tab-btn { padding: 12px 25px; background: #e0e0e0; border: none; border-radius: 10px 10px 0 0; cursor: pointer; font-weight: bold; }
+        .tab-btn.active { background: #2a5298; color: white; }
+        .tab-content { display: none; padding: 20px; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .form-card { background: #f0f8ff; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .form-row { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
+        .form-row > div { flex: 1; min-width: 150px; }
+        input, select, textarea { padding: 10px; border: 1px solid #ddd; border-radius: 8px; width: 100%; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { transform: translateY(-2px); }
+        button.danger { background: #e74c3c; }
+        button.warning { background: #f39c12; }
+        button.info { background: #3498db; }
+        .teacher-item, .exam-item, .request-item { background: #f8f9fa; border: 1px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 15px; max-width: 500px; width: 90%; }
+        .request-pending { background: #fff3cd; border-left: 4px solid #f39c12; }
+        .request-approved { background: #d4edda; border-left: 4px solid #28a745; }
+        .request-rejected { background: #f8d7da; border-left: 4px solid #dc3545; }
+        .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; display: inline-block; }
+        .status-pending { background: #f39c12; color: white; }
+        .status-approved { background: #28a745; color: white; }
+        .status-rejected { background: #dc3545; color: white; }
+        .auto-publish-panel { background: #e8f4fc; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #2a5298; }
+        
+        /* ---------- আলাদা কার্ডের স্টাইল - Legal size এ ৪টি কার্ড ফিট ---------- */
+        .cards-page { page-break-after: always; height: auto; min-height: 100%; }
+        .cards-page:last-child { page-break-after: auto; }
+        .card-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 8px; 
+            margin-bottom: 8px; 
+        }
+        .individual-card {
+            background: linear-gradient(145deg, #fffcf0, #ffffff);
+            border: 1px solid #2a5298;
+            border-radius: 12px;
+            padding: 6px 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            break-inside: avoid;
+            page-break-inside: avoid;
+            font-size: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .individual-card .card-header { text-align: center; border-bottom: 1px solid #ffc107; padding-bottom: 3px; margin-bottom: 4px; }
+        .individual-card .card-header h3 { font-size: 9px; margin: 0; }
+        .individual-card .card-header h4 { font-size: 8px; margin: 2px 0; }
+        .individual-card .card-header p { font-size: 7px; margin: 1px 0; }
+        .individual-card .student-info { background: #eef2ff; padding: 3px 6px; border-radius: 8px; margin-bottom: 4px; display: flex; justify-content: space-between; font-size: 7px; border-left: 2px solid #2a5298; }
+        .individual-card .marks-table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 7px; }
+        .individual-card .marks-table th, .individual-card .marks-table td { border: 1px solid #ddd; padding: 2px; text-align: center; }
+        .individual-card .marks-table th { background: #2a5298; color: white; font-size: 7px; }
+        .individual-card .merit-row { background: #fff3cd; border-radius: 6px; padding: 2px; margin: 4px 0; text-align: center; font-size: 7px; }
+        .individual-card .result-message { background: #e8f4fd; border-left: 2px solid #2a5298; padding: 3px; margin: 4px 0; font-size: 7px; border-radius: 6px; line-height: 1.2; }
+        .individual-card .dua-box { background: linear-gradient(135deg, #e8f0fe, #d4e4fc); border-radius: 8px; padding: 3px; margin: 4px 0; text-align: center; font-size: 7px; }
+        .individual-card .signature-area { display: flex; justify-content: space-between; margin-top: 4px; padding-top: 3px; border-top: 1px dashed #aaa; font-size: 6px; }
+        .individual-card .developer-info { text-align: center; font-size: 6px; color: #666; margin-top: 2px; }
+        
+        /* সম্মিলিত প্রিন্টের জন্য লেআউট */
+        .print-header-flex { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .stats-mini-card, .grade-mini-card { background: #f8f9fa; border: 1px solid #2a5298; border-radius: 10px; padding: 8px; min-width: 200px; font-size: 9px; }
+        .grade-mini-card table { margin: 0 auto; font-size: 8px; width: 100%; }
+        .grade-mini-card th, .grade-mini-card td { padding: 2px 4px; border: 1px solid #ddd; text-align: center; }
+        .middle-title { text-align: center; flex: 2; padding: 0 8px; }
+        .compact-congrats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; justify-content: space-between; }
+        .compact-congrats > div { flex: 1; background: #fff9e6; border-radius: 12px; padding: 8px; border: 1px solid #ffc107; text-align: center; font-size: 9px; }
+        .teacher-signature-row td { background: #fef9e6; }
+        .signature-box { border-top: 1px dashed #888; padding-top: 3px; margin-top: 3px; font-size: 8px; }
+        .combined-dua-box { background: linear-gradient(135deg, #e8f0fe, #d4e4fc); padding: 6px 10px; border-radius: 12px; margin: 12px 0 5px 0; text-align: center; font-size: 9px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .combined-dua-box p { margin: 0; font-weight: bold; }
+        .combined-dua-box small { font-size: 8px; }
+        
+        /* প্রিন্ট মিডিয়া - Legal size */
+        @media print {
+            @page { size: legal; margin: 0.5cm; }
+            body { background: white; margin: 0; padding: 0; }
+            .no-print, .login-buttons, .filter-bar, .tabs, button, .action-buttons, .status-bar, .settings-panel, .auto-publish-panel, .contact-info, .footer { display: none !important; }
+            .header, .panel-header { background: linear-gradient(135deg, #1e3c72, #2a5298) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .individual-card { break-inside: avoid; page-break-inside: avoid; border: 1px solid #2a5298; background: linear-gradient(145deg, #fffcf0, #ffffff) !important; }
+            .individual-card .merit-row { background: #fff3cd !important; }
+            .individual-card .result-message { background: #e8f4fd !important; }
+            .individual-card .dua-box { background: linear-gradient(135deg, #e8f0fe, #d4e4fc) !important; }
+            .stats-mini-card, .grade-mini-card { background: #f8f9fa !important; }
+            .compact-congrats > div { background: #fff9e6 !important; }
+            .combined-dua-box { background: linear-gradient(135deg, #e8f0fe, #d4e4fc) !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- পাবলিক হোমপেজ -->
+<div id="publicPage" class="public-page">
+    <div class="login-buttons no-print">
+        <button onclick="showAdminLogin()">👨‍💼 অ্যাডমিন লগইন</button>
+        <button onclick="showTeacherLogin()">👨‍🏫 শিক্ষক লগইন</button>
+    </div>
+    <div class="header">
+        <h1>📚 ক্বিরাতুল কোরআন ইসলামিয়া মাদ্রাসা</h1>
+        <h2>🎓 শিক্ষার্থীদের ফলাফল ও রেজাল্ট কার্ড</h2>
+    </div>
+    <div id="noticeBoard" class="notice-board"></div>
+    <div class="tabs no-print" style="margin: 0 20px;">
+        <button class="tab-btn active" onclick="showPublicTab('result')">📊 ফলাফল</button>
+        <button class="tab-btn" onclick="showPublicTab('routine')">📅 পরীক্ষার রুটিন</button>
+        <button class="tab-btn" onclick="showPublicTab('fees')">💰 বকেয়া বেতন</button>
+    </div>
+    <div id="publicResultTab" class="tab-content active">
+        <div class="filter-bar no-print">
+            <select id="publicClass"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select>
+            <select id="publicExam"></select>
+            <input type="number" id="publicRoll" placeholder="রোল নং (ঐচ্ছিক)">
+            <button onclick="loadPublicResult()">🔍 দেখুন</button>
+            <button onclick="publicPrintIndividualCard()">🖨️ আমার রেজাল্ট কার্ড প্রিন্ট</button>
+            <button onclick="window.print()">🖨️ পুরো পেজ প্রিন্ট</button>
+        </div>
+        <div id="publicResultArea"></div>
+    </div>
+    <div id="publicRoutineTab" class="tab-content"><div id="routineArea" style="padding: 20px;"></div></div>
+    <div id="publicFeesTab" class="tab-content">
+        <div class="filter-bar">
+            <select id="feeClass"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select>
+            <input type="number" id="feeRoll" placeholder="রোল নং">
+            <button onclick="checkFees()">🔍 বকেয়া দেখুন</button>
+        </div>
+        <div id="feeResult"></div>
+    </div>
+    <div class="contact-info">
+        <strong>📞 যোগাযোগ:</strong><br>📧 ইমেইল: abdurtuhin420@gmail.com<br>📱 মুহতামিম: 01812-890742<br>💻 টেকনিক্যাল সাপোর্ট (Tuhin-IT): 01790066630
+    </div>
+    <div class="footer">Developed by Tuhin-IT | বাংলাদেশ শিক্ষাবোর্ড গ্রেডিং সিস্টেম</div>
+</div>
+
+<!-- লগইন মডাল -->
+<div id="adminLoginModal" class="modal"><div class="modal-content"><h3>🔐 অ্যাডমিন লগইন</h3><input type="text" id="adminUser" placeholder="ইউজারনেম"><input type="password" id="adminPass" placeholder="পাসওয়ার্ড"><button onclick="adminLogin()">লগইন</button><button onclick="closeModals()">বাতিল</button></div></div>
+<div id="teacherLoginModal" class="modal"><div class="modal-content"><h3>🔐 শিক্ষক লগইন</h3><input type="text" id="teacherUser" placeholder="ইউজারনেম"><input type="password" id="teacherPass" placeholder="পাসওয়ার্ড"><button onclick="teacherLogin()">লগইন</button><button onclick="closeModals()">বাতিল</button></div></div>
+
+<script>
+(function() {
+    // ======================= কনফিগারেশন (subjectConfig আগের মতো) =======================
+    const subjectConfig = {
+        'শিশু': ['ইংরেজি', 'হাদিস', 'গণিত', 'কালেমা ও মাসায়েল', 'আরবি', 'বাংলা'],
+        '১ম': ['ইংরেজি', 'হাদিস', 'গণিত', 'মাছআলা', 'কোরআন শিখা', 'বাংলা'],
+        '২য়': ['ইংরেজি', 'হাদিস', 'গণিত', 'দোয়া', 'কোরআন', 'বাংলা'],
+        '৩য়': ['ইংরেজি', 'হাদিস', 'গণিত', 'উর্দু', 'কোরআন', 'বাংলা'],
+        '৪র্থ': ['ইংরেজি', 'ইসলামি তাহযিব', 'গণিত', 'এসো আরবি শিখি', 'কোরআন', 'বাংলা', 'ভূগোল ও ইতিহাস'],
+        '৫ম': ['ইংরেজি', 'ইসলামি তাহযিব', 'গণিত', 'এসো আরবি শিখি', 'কোরআন', 'বাংলা', 'ভূগোল ও ইতিহাস']
+    };
+    
+    let allStudents = JSON.parse(localStorage.getItem('allStudents') || '{"শিশু":[],"১ম":[],"২য়":[],"৩য়":[],"৪র্থ":[],"৫ম":[]}');
+    let exams = JSON.parse(localStorage.getItem('exams') || '[]');
+    let marks = JSON.parse(localStorage.getItem('marks') || '{}');
+    let teachers = JSON.parse(localStorage.getItem('teachers') || '[]');
+    let requests = JSON.parse(localStorage.getItem('requests') || '[]');
+    let publishedResults = JSON.parse(localStorage.getItem('publishedResults') || '{}');
+    let notices = JSON.parse(localStorage.getItem('notices') || '[]');
+    let examRoutines = JSON.parse(localStorage.getItem('examRoutines') || '[]');
+    let fees = JSON.parse(localStorage.getItem('fees') || '{}');
+    let currentUser = null;
+    let adminPass = localStorage.getItem('admin_password') || 'admin123';
+    
+    if(teachers.length === 0) { 
+        teachers = [{ id: 1, name: 'করিম স্যার', username: 'karim', password: '123', assigned: [{ class: '৫ম', subjects: ['গণিত', 'ইংরেজি'] }] }]; 
+        localStorage.setItem('teachers', JSON.stringify(teachers)); 
+    }
+    if(exams.length === 0) { 
+        exams = [{ id: 1, name: 'বার্ষিক পরীক্ষা ২০২৬', open: false }]; 
+        localStorage.setItem('exams', JSON.stringify(exams)); 
+    }
+    if(notices.length === 0) {
+        notices = [{ id: 1, message: 'আসসালামু আলাইকুম। সকল শিক্ষার্থীদের বার্ষিক পরীক্ষার প্রস্তুতি নিতে অনুরোধ করা হলো।', date: new Date().toLocaleString('bn-BD') }];
+        localStorage.setItem('notices', JSON.stringify(notices));
+    }
+    
+    const bnNumbers = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    function toBengaliNumerals(n) { if (n === undefined || n === null) return ''; return n.toString().replace(/\d/g, d => bnNumbers[d]); }
+    function toBengaliDecimal(num) { let numStr = num.toString(), result = ''; for (let i=0; i<numStr.length; i++) { if (numStr[i]==='.') result += '.'; else if (numStr[i]>='0' && numStr[i]<='9') result += bnNumbers[parseInt(numStr[i])]; else result += numStr[i]; } return result; }
+    function getBengaliYear(year) { return toBengaliNumerals(year); }
+    function getBengaliOrdinal(n) { const num = toBengaliNumerals(n); if (n===1) return num+'ম'; if (n===2) return num+'য়'; if (n===3) return num+'য়'; if (n===4) return num+'র্থ'; if (n===5) return num+'ম'; return num+'তম'; }
+    function getCurrentDateTimeAMPM() { const d=new Date(); const months=["জানুয়ারী","ফেব্রুয়ারী","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"]; const dateStr=`${toBengaliNumerals(d.getDate())} ${months[d.getMonth()]} ${toBengaliNumerals(d.getFullYear())}`; let hours=d.getHours(), minutes=d.getMinutes(), ampm=hours>=12?'PM':'AM'; hours=hours%12; hours=hours?hours:12; const timeStr=`${toBengaliNumerals(hours)}:${toBengaliNumerals(minutes.toString().padStart(2,'0'))} ${ampm}`; return `${dateStr}, ${timeStr}`; }
+    function calculateSubjectGrade(marks) { if (marks>=80) return 'A+'; if (marks>=70) return 'A'; if (marks>=60) return 'A-'; if (marks>=50) return 'B'; if (marks>=40) return 'C'; if (marks>=33) return 'D'; return 'F'; }
+    function calculateGPAPoint(grade) { switch(grade){ case 'A+':return 5.00; case 'A':return 4.00; case 'A-':return 3.50; case 'B':return 3.00; case 'C':return 2.00; case 'D':return 1.00; default:return 0.00; } }
+    function calculateFinalGrade(gpa) { if(gpa>=5.00) return 'A+'; if(gpa>=4.00) return 'A'; if(gpa>=3.50) return 'A-'; if(gpa>=3.00) return 'B'; if(gpa>=2.00) return 'C'; if(gpa>=1.00) return 'D'; return 'F'; }
+    function getResultComment(student) { 
+        if (student.hasFail) { return `দুঃখের সাথে জানাচ্ছি, আপনি "${student.failSubjects.join(', ')}" বিষয়ে ফেল করেছেন। এই বিষয়গুলোতে বিশেষ মনোযোগ দিয়ে পড়তে হবে।`; }
+        const gpa = parseFloat(student.gpa);
+        if (gpa === 5.00) return 'আলহামদুলিল্লাহ! সর্বোত্তম ফলাফল অর্জন করেছো। ধারাবাহিকতা রাখতে হবে।';
+        if (gpa >= 4.50) return 'আলহামদুলিল্লাহ! ভালো ফলাফল অর্জন করেছো। আরও ভালো করতে হবে।';
+        if (gpa >= 4.00) return 'আলহামদুলিল্লাহ! মাধ্যমিক ফলাফল অর্জন করেছো। পড়ার মনোযোগ বাড়াতে হবে।';
+        if (gpa >= 3.50) return 'আলহামদুলিল্লাহ! সন্তোষজনক ফলাফল। আরও মনোযোগী হলে ভালো করা সম্ভব।';
+        if (gpa >= 3.00) return 'আলহামদুলিল্লাহ! পাস করেছে। তবে আরও কঠোর পরিশ্রম প্রয়োজন।';
+        if (gpa >= 2.00) return 'ফলাফল উন্নতির সুযোগ আছে। নিয়মিত পড়ার অভ্যাস গড়ে তুলুন।';
+        if (gpa >= 1.00) return 'ফলাফল দুর্বল। শিক্ষক ও অভিভাবকের সহায়তা নিয়ে পড়াশোনা জোরদার করুন।';
+        return 'ফলাফল মূল্যায়ন করা সম্ভব হয়নি।';
+    }
+    
+    function calculateResult(cls, examId) {
+        let subList = subjectConfig[cls] || [], studentsList = allStudents[cls] || [], results = [];
+        studentsList.forEach(s => {
+            let marksArray=[], total=0, totalGPA=0, hasFail=false, failSubjects=[];
+            subList.forEach(sub => {
+                let m = parseInt(marks[`${examId}_${cls}_${sub}_${s.roll}`] || 0);
+                marksArray.push({ subject: sub, marks: m });
+                total += m;
+                let grade = calculateSubjectGrade(m);
+                totalGPA += calculateGPAPoint(grade);
+                if(m<33) { hasFail=true; failSubjects.push(sub); }
+            });
+            let gpa = hasFail ? 0.00 : (totalGPA / subList.length);
+            gpa = hasFail ? 0.00 : Math.round(gpa*100)/100;
+            let grade = hasFail ? 'F' : calculateFinalGrade(gpa);
+            results.push({ ...s, marks: marksArray, total, gpa: gpa.toFixed(2), grade, hasFail, failSubjects });
+        });
+        results.sort((a,b)=>b.total - a.total);
+        results.forEach((r,idx)=>r.merit = idx+1);
+        results.sort((a,b)=>a.roll - b.roll);
+        return results;
+    }
+    
+    function getStudentName(cls, roll) {
+        let student = allStudents[cls]?.find(s => s.roll == roll);
+        return student ? student.name : 'অজানা';
+    }
+    
+    window.showPublicTab = function(tab) {
+        document.getElementById('publicResultTab').classList.remove('active');
+        document.getElementById('publicRoutineTab').classList.remove('active');
+        document.getElementById('publicFeesTab').classList.remove('active');
+        if(tab === 'result') document.getElementById('publicResultTab').classList.add('active');
+        else if(tab === 'routine') { document.getElementById('publicRoutineTab').classList.add('active'); loadRoutines(); }
+        else if(tab === 'fees') document.getElementById('publicFeesTab').classList.add('active');
+        document.querySelectorAll('.tabs .tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    };
+    
+    function loadNotices() { let html = '<h3>📢 নোটিশ বোর্ড</h3>'; notices.forEach(n => { html += `<div class="notice-item"><strong>📅 ${n.date}</strong><p>${n.message}</p></div>`; }); document.getElementById('noticeBoard').innerHTML = html; }
+    function loadRoutines() { 
+        let html = '<h3>📅 পরীক্ষার রুটিন</h3><div class="results-table"><table><thead><th>তারিখ</th><th>বার</th><th>সময়</th><th>বিষয়</th><th>শ্রেণি</th><th>পূর্ণমান</th><th>সিলেবাস</th></thead><tbody>';
+        examRoutines.forEach(r => { html += `<tr><td>${r.date}</td><td>${r.day}</td><td>${r.time}</td><td>${r.subject}</td><td>${r.class}</td><td>${r.totalMarks}</td>}&\rdquo;:${r.syllabus||'-'}</td></tr>`; });
+        html += `</tbody></table></div>`; document.getElementById('routineArea').innerHTML = html; 
+    }
+    
+    window.checkFees = function() {
+        let cls = document.getElementById('feeClass').value, roll = parseInt(document.getElementById('feeRoll').value);
+        if(!roll) { alert('রোল নম্বর লিখুন'); return; }
+        let studentName = getStudentName(cls, roll);
+        let studentFees = fees[`${cls}_${roll}`];
+        if(!studentFees || studentFees.due <= 0) {
+            document.getElementById('feeResult').innerHTML = `<div class="form-card" style="text-align:center;color:green;"><strong>${studentName}</strong> (রোল ${toBengaliNumerals(roll)})<br>✅ আপনার কোনো বকেয়া বেতন নেই। মোট পরিশোধ: ${studentFees?.paid || 0} টাকা</div>`;
+        } else {
+            document.getElementById('feeResult').innerHTML = `<div class="form-card" style="text-align:center;color:red;"><h3>💰 বকেয়া বেতনের তথ্য</h3><p><strong>নাম:</strong> ${studentName}</p><p><strong>রোল:</strong> ${toBengaliNumerals(roll)}</p><p><strong>মোট বেতন:</strong> ${studentFees.total} টাকা</p><p><strong>পরিশোধিত:</strong> ${studentFees.paid} টাকা</p><p><strong>বকেয়া:</strong> ${studentFees.due} টাকা</p><p><strong>শেষ পরিশোধ:</strong> ${studentFees.lastPayment || 'নেই'}</p><p>⚠️ দয়া করে শীঘ্রই বেতন পরিশোধ করুন।</p></div>`;
+        }
+    };
+    
+    function populateExamSelect() { let sel = document.getElementById('publicExam'); if(sel) sel.innerHTML = exams.filter(e => e.open).map(e => `<option value="${e.id}">${e.name}</option>`).join(''); }
+    
+    window.loadPublicResult = function() {
+        let cls = document.getElementById('publicClass').value, examId = parseInt(document.getElementById('publicExam').value), exam = exams.find(e => e.id == examId);
+        if(!exam || !exam.open) { document.getElementById('publicResultArea').innerHTML = '<div style="text-align:center;padding:50px">⚠️ ফলাফল এখনও প্রকাশিত হয়নি</div>'; return; }
+        let results = calculateResult(cls, examId), subList = subjectConfig[cls] || [], html = `<h3 style="text-align:center">📊 ${cls} শ্রেণী - ${exam.name}</h3><div class="results-table"><table><thead><th>রোল</th><th>নাম</th>${subList.map(s=>`<th>${s}</th>`).join('')}<th>মোট</th><th>GPA</th><th>গ্রেড</th><th>মেধাক্রম</th></thead><tbody>`;
+        results.forEach(r => { html += `<tr><td>${toBengaliNumerals(r.roll)}</td><td>${r.name}${r.marks.map(m=>`<td class="${m.marks<33?'fail-mark':''}">${toBengaliNumerals(m.marks)}</td>`).join('')}<td>${toBengaliNumerals(r.total)}</td><td>${r.gpa}</td><td>${r.grade}</td><td>${toBengaliNumerals(r.merit)}</td></tr>`; });
+        html += `</tbody><tr></div>`; let roll = document.getElementById('publicRoll').value; if(roll) html += `<script>setTimeout(()=>{document.querySelectorAll('tbody tr').forEach(row=>{if(row.cells[0].innerText=='${toBengaliNumerals(roll)}')row.style.background='#d4edda';});},100);<\/script>`;
+        document.getElementById('publicResultArea').innerHTML = html;
+    };
+    
+    // পাবলিক প্রিন্ট
+    window.publicPrintIndividualCard = function() {
+        let cls = document.getElementById('publicClass').value, examId = parseInt(document.getElementById('publicExam').value), roll = parseInt(document.getElementById('publicRoll').value);
+        if(!roll) { alert('আপনার রোল নম্বর লিখুন'); return; }
+        let exam = exams.find(e => e.id == examId);
+        if(!exam || !exam.open) { alert('ফলাফল প্রকাশিত হয়নি'); return; }
+        let results = calculateResult(cls, examId);
+        let student = results.find(r => r.roll == roll);
+        if(!student) { alert('এই রোলের কোনো শিক্ষার্থী নেই'); return; }
+        let comment = getResultComment(student);
+        let meritText = (student.merit===1)?'১ম 🥇':(student.merit===2)?'২য় 🥈':(student.merit===3)?'৩য় 🥉':`${getBengaliOrdinal(student.merit)}`;
+        let cardHtml = `<div class="individual-card" style="max-width:650px; margin:auto;">
+            <div class="card-header"><h3>📚 ক্বিরাতুল কোরআন ইসলামিয়া মাদ্রাসা</h3><h4>${cls}</h4><p>পরীক্ষা: ${exam.name} ${getBengaliYear(new Date().getFullYear())}</p></div>
+            <div class="student-info"><span><strong>রোল:</strong> ${toBengaliNumerals(student.roll)}</span><span><strong>নাম:</strong> ${student.name}</span></div>
+            <table class="marks-table"><thead><tr><th>বিষয়</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড</th></tr></thead><tbody>${student.marks.map(m => `<tr><td>${m.subject}</td><td>${toBengaliNumerals(m.marks)}</td><td>${calculateSubjectGrade(m.marks)}</td></tr>`).join('')}</tbody></table>
+            <div style="display:flex; justify-content:space-between;"><span><strong>মোট:</strong> ${toBengaliNumerals(student.total)}</span><span><strong>GPA:</strong> ${student.gpa}</span><span><strong>গ্রেড:</strong> ${student.grade}</span></div>
+            <div class="merit-row"><strong>🏅 মেধাক্রম:</strong> ${meritText}</div>
+            <div class="result-message"><strong>📝 ফলাফল বিশ্লেষণ:</strong> ${comment}</div>
+            <div class="dua-box"><small>🤲 সবার জন্য দোয়া: "রব্বি জিদনী ইলমা"</small></div>
+            <div class="signature-area"><div>................................<br>মুহতামিমের স্বাক্ষর</div><div>তারিখ: ${getCurrentDateTimeAMPM()}</div></div>
+            <div class="developer-info">Developed by Tuhin-IT</div>
+        </div>`;
+        let win = window.open('', '_blank');
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>রেজাল্ট কার্ড</title><link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet"><style>*{font-family:'SolaimanLipi','Bangla',Arial;}</style></head><body>${cardHtml}</body></html>`);
+        win.document.close(); win.print();
+    };
+    
+    // ============= লগইন ও প্যানেল (পূর্বের মতো) =============
+    window.showAdminLogin = function() { document.getElementById('adminLoginModal').style.display = 'flex'; };
+    window.showTeacherLogin = function() { document.getElementById('teacherLoginModal').style.display = 'flex'; };
+    window.closeModals = function() { document.querySelectorAll('.modal').forEach(m=>m.style.display='none'); };
+    
+    window.adminLogin = function() { 
+        let u = document.getElementById('adminUser').value, p = document.getElementById('adminPass').value; 
+        if(u === 'admin' && p === adminPass) { 
+            currentUser = { role: 'admin', name: 'সুপার অ্যাডমিন' }; 
+            closeModals(); 
+            showAdminPanel(); 
+        } else alert('ভুল তথ্য!'); 
+    };
+    
+    window.teacherLogin = function() { 
+        let u = document.getElementById('teacherUser').value, p = document.getElementById('teacherPass').value; 
+        let t = teachers.find(t => t.username === u && t.password === p); 
+        if(t) { 
+            currentUser = t; 
+            closeModals(); 
+            showTeacherPanel(); 
+        } else alert('ভুল তথ্য!'); 
+    };
+    
+    function showAdminPanel() {
+        document.getElementById('publicPage').style.display = 'none';
+        let html = `<div id="adminPanel" class="admin-panel"><div class="panel-header"><div><h1>📚 অ্যাডমিন প্যানেল</h1><p>স্বাগতম, ${currentUser.name}</p></div><div><button onclick="changeAdminPassword()" class="warning">🔑 পাসওয়ার্ড পরিবর্তন</button><button onclick="logout()" class="danger">🚪 লগআউট</button></div></div>
+            <div class="tabs"><button class="tab-btn active" onclick="showAdminTab('students')">👥 শিক্ষার্থী</button><button class="tab-btn" onclick="showAdminTab('exams')">📝 পরীক্ষা</button><button class="tab-btn" onclick="showAdminTab('requests')">📨 রিকোয়েস্ট</button><button class="tab-btn" onclick="showAdminTab('teachers')">👨‍🏫 শিক্ষক</button><button class="tab-btn" onclick="showAdminTab('editResult')">✏️ ফলাফল সম্পাদনা</button><button class="tab-btn" onclick="showAdminTab('publish')">📢 প্রকাশ</button><button class="tab-btn" onclick="showAdminTab('notice')">📋 নোটিশ</button><button class="tab-btn" onclick="showAdminTab('routine')">📅 রুটিন</button><button class="tab-btn" onclick="showAdminTab('fees')">💰 বেতন</button><button class="tab-btn" onclick="showAdminTab('print')">🖨️ প্রিন্ট</button></div>
+            <div id="tab-students" class="tab-content"><div id="studentsDiv"></div></div><div id="tab-exams" class="tab-content"><div id="examsDiv"></div></div><div id="tab-requests" class="tab-content"><div id="requestsDiv"></div></div>
+            <div id="tab-teachers" class="tab-content"><div id="teachersDiv"></div></div><div id="tab-editResult" class="tab-content"><div id="editResultDiv"></div></div>
+            <div id="tab-publish" class="tab-content"><div id="publishDiv"></div></div><div id="tab-notice" class="tab-content"><div id="noticeDiv"></div></div>
+            <div id="tab-routine" class="tab-content"><div id="routineDiv"></div></div><div id="tab-fees" class="tab-content"><div id="feesDiv"></div></div><div id="tab-print" class="tab-content"><div id="printDiv"></div></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', html);
+        renderStudents(); renderExams(); renderTeachers(); renderRequests(); renderEditResult(); renderPublish(); renderNotice(); renderRoutine(); renderFees(); renderPrintTab();
+    }
+    
+    function showTeacherPanel() {
+        document.getElementById('publicPage').style.display = 'none';
+        let html = `<div id="teacherPanel" class="teacher-panel"><div class="panel-header"><div><h1>👨‍🏫 শিক্ষক প্যানেল</h1><p>স্বাগতম, ${currentUser.name}</p></div><div><button onclick="changeTeacherPassword()" class="warning">🔑 পাসওয়ার্ড পরিবর্তন</button><button onclick="logout()" class="danger">🚪 লগআউট</button></div></div>
+            <div class="tabs"><button class="tab-btn active" onclick="showTeacherTab('marks')">📊 মার্কস প্রদান</button><button class="tab-btn" onclick="showTeacherTab('history')">📜 আমার সাবমিশন</button></div>
+            <div id="teacherMarksTab" class="tab-content active"><div id="teacherMarksDiv"></div></div>
+            <div id="teacherHistoryTab" class="tab-content"><div id="teacherHistoryDiv"></div></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', html);
+        renderTeacherMarks(); renderTeacherHistory();
+    }
+    
+    window.changeAdminPassword = function() {
+        let newPass = prompt('নতুন অ্যাডমিন পাসওয়ার্ড লিখুন (ন্যূনতম ৬ অক্ষর):');
+        if(newPass && newPass.length >= 6) { adminPass = newPass; localStorage.setItem('admin_password', adminPass); alert('পাসওয়ার্ড পরিবর্তন করা হয়েছে!'); }
+        else alert('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');
+    };
+    window.changeTeacherPassword = function() {
+        let newPass = prompt('নতুন পাসওয়ার্ড লিখুন (ন্যূনতম ৬ অক্ষর):');
+        if(newPass && newPass.length >= 6) {
+            let teacher = teachers.find(t => t.id === currentUser.id);
+            if(teacher) { teacher.password = newPass; localStorage.setItem('teachers', JSON.stringify(teachers)); currentUser.password = newPass; alert('পাসওয়ার্ড পরিবর্তন করা হয়েছে!'); }
+        } else alert('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');
+    };
+    
+    // শিক্ষার্থী ব্যবস্থাপনা (পূর্বের মতো - সংক্ষেপে)
+    function renderStudents() { 
+        let html = `<div class="form-card"><div class="form-row"><div><select id="stuClass"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select></div><div><input type="number" id="stuRoll" placeholder="রোল"></div><div><input type="text" id="stuName" placeholder="নাম"></div><div><button onclick="addStudent()">যোগ/আপডেট</button></div></div></div>`; 
+        for(let cls in allStudents) { 
+            html += `<h4>${cls} শ্রেণী</h4><div style="display:flex;flex-wrap:wrap;gap:10px;">`; 
+            allStudents[cls].forEach(s => { 
+                html += `<div style="background:#e8f4fc;padding:5px 15px;border-radius:20px;">রোল ${toBengaliNumerals(s.roll)} - ${s.name} <button onclick="delStudent('${cls}',${s.roll})" style="padding:2px 8px;background:#e74c3c;">✖</button><button onclick="editStudent('${cls}',${s.roll},'${s.name}')" style="padding:2px 8px;background:#3498db;">✏️</button></div>`; 
+            }); 
+            html += `</div>`; 
+        } 
+        document.getElementById('studentsDiv').innerHTML = html; 
+    }
+    window.addStudent = function() { 
+        let cls=document.getElementById('stuClass').value, roll=parseInt(document.getElementById('stuRoll').value), name=document.getElementById('stuName').value.trim(); 
+        if(!roll||!name) return; 
+        let exist=allStudents[cls].find(s=>s.roll===roll); 
+        if(exist) exist.name=name; 
+        else allStudents[cls].push({roll,name}); 
+        allStudents[cls].sort((a,b)=>a.roll-b.roll); 
+        localStorage.setItem('allStudents',JSON.stringify(allStudents)); 
+        renderStudents(); 
+    };
+    window.delStudent = function(cls,roll){ if(confirm('মুছবেন?')){ allStudents[cls]=allStudents[cls].filter(s=>s.roll!==roll); localStorage.setItem('allStudents',JSON.stringify(allStudents)); renderStudents(); } };
+    window.editStudent = function(cls, roll, currentName) { let newName = prompt('নতুন নাম লিখুন:', currentName); if(newName && newName.trim()) { let student = allStudents[cls].find(s => s.roll === roll); if(student) student.name = newName.trim(); localStorage.setItem('allStudents', JSON.stringify(allStudents)); renderStudents(); } };
+    
+    function renderExams() { let html = `<div class="form-card"><div class="form-row"><div><input type="text" id="examName" placeholder="পরীক্ষার নাম"></div><div><button onclick="addExam()">✅ তৈরি করুন</button></div></div></div>`; exams.forEach(e=>{ html+=`<div class="exam-item"><div><strong>${e.name}</strong><br>স্ট্যাটাস: ${e.open?'✅ ওপেন':'🔒 ক্লোজড'}</div><div><button class="info" onclick="toggleExam(${e.id})">${e.open?'বন্ধ করুন':'খুলুন'}</button><button class="danger" onclick="delExam(${e.id})">🗑️</button></div></div>`; }); document.getElementById('examsDiv').innerHTML=html; }
+    window.addExam=function(){ let name=document.getElementById('examName').value.trim(); if(!name)return; exams.push({id:Date.now(),name,open:false}); localStorage.setItem('exams',JSON.stringify(exams)); renderExams(); populateExamSelect(); };
+    window.toggleExam=function(id){ let e=exams.find(e=>e.id==id); if(e) e.open=!e.open; localStorage.setItem('exams',JSON.stringify(exams)); renderExams(); populateExamSelect(); };
+    window.delExam=function(id){ if(confirm('মুছবেন?')){ exams=exams.filter(e=>e.id!=id); localStorage.setItem('exams',JSON.stringify(exams)); renderExams(); populateExamSelect(); } };
+    
+    function renderRequests() { let html = '<h3>📨 মার্কস রিকোয়েস্ট</h3>'; requests.forEach(req => { html += `<div class="request-item ${req.status==='pending'?'request-pending':(req.status==='approved'?'request-approved':'request-rejected')}"><div><strong>${req.class} - ${req.subject}</strong><br>শিক্ষক: ${req.teacherName}<br>সময়: ${req.timestamp}</div><div><span class="status-badge status-${req.status}">${req.status==='pending'?'⏳ অপেক্ষমাণ':(req.status==='approved'?'✅ অনুমোদিত':'❌ প্রত্যাখ্যাত')}</span>${req.status==='pending'?`<br><button onclick="approveRequest(${req.id})" style="background:#28a745;">✅ অনুমোদন</button><button onclick="rejectRequest(${req.id})" style="background:#dc3545;">❌ প্রত্যাখ্যান</button>`:''}</div></div>`; }); document.getElementById('requestsDiv').innerHTML=html; }
+    window.approveRequest = function(id) { let req = requests.find(r => r.id === id); if(req) { req.status = 'approved'; localStorage.setItem('requests', JSON.stringify(requests)); renderRequests(); alert('অনুমোদিত হয়েছে'); } };
+    window.rejectRequest = function(id) { let reason = prompt('কারণ লিখুন:'); let req = requests.find(r => r.id === id); if(req) { req.status = 'rejected'; req.reason = reason; localStorage.setItem('requests', JSON.stringify(requests)); renderRequests(); alert('প্রত্যাখ্যাত'); } };
+    
+    // শিক্ষক ব্যবস্থাপনা
+    function renderTeachers() { 
+        let html = `<div class="form-card"><h3>➕ নতুন শিক্ষক যোগ করুন</h3><div class="form-row"><div><input type="text" id="tName" placeholder="নাম"></div><div><input type="text" id="tUser" placeholder="ইউজারনেম"></div><div><input type="password" id="tPass" placeholder="পাস"></div></div><div><h4>শ্রেণি ও বিষয় অ্যাসাইন করুন</h4><div class="form-row"><select id="assignClass" onchange="updateAssignSubjectDropdown()"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select><select id="assignSubject"><option>${subjectConfig['শিশু'].join('</option><option>')}</option></select><button onclick="addSubjectToTemp()" class="info">➕ বিষয় যোগ</button></div><div id="tempSubjectsList"></div><button onclick="addTeacherWithSubjects()" style="margin-top:10px;">✅ শিক্ষক তৈরি করুন</button></div></div><h3>📋 শিক্ষক তালিকা</h3>`;
+        teachers.forEach(t=>{ 
+            let assignedHtml = '<small>';
+            if(t.assigned && t.assigned.length) t.assigned.forEach(a => { assignedHtml += `${a.class} (${a.subjects.join(', ')}) `; });
+            assignedHtml += '</small>';
+            html+=`<div class="teacher-item"><div><strong>${t.name}</strong> (${t.username})<br>${assignedHtml}</div><div><button onclick="changeTeacherPassById(${t.id})" class="warning">🔑 পাস পরিবর্তন</button><button class="danger" onclick="delTeacher(${t.id})">🗑️</button></div></div>`; 
+        });
+        document.getElementById('teachersDiv').innerHTML=html; 
+    }
+    window.updateAssignSubjectDropdown = function() {
+        let cls = document.getElementById('assignClass').value;
+        let subSelect = document.getElementById('assignSubject');
+        if(subSelect) subSelect.innerHTML = subjectConfig[cls].map(s=>`<option value="${s}">${s}</option>`).join('');
+    };
+    let tempSubjects = [];
+    window.addSubjectToTemp = function() {
+        let cls = document.getElementById('assignClass').value, sub = document.getElementById('assignSubject').value;
+        tempSubjects.push({ class: cls, subject: sub });
+        let html = '<h5>বাছাইকৃত বিষয়:</h5>';
+        tempSubjects.forEach((s,i) => { html += `<span style="background:#e0e0e0;padding:3px 10px;margin:3px;display:inline-block;border-radius:15px;">${s.class} - ${s.subject} <button onclick="removeTempSubject(${i})">✖</button></span>`; });
+        document.getElementById('tempSubjectsList').innerHTML = html;
+    };
+    window.removeTempSubject = function(idx) { tempSubjects.splice(idx,1); addSubjectToTemp(); };
+    window.addTeacherWithSubjects = function() {
+        let name=document.getElementById('tName').value.trim(), uname=document.getElementById('tUser').value.trim(), pwd=document.getElementById('tPass').value;
+        if(!name||!uname||!pwd) { alert('সকল তথ্য পূরণ করুন'); return; }
+        if(teachers.find(t=>t.username===uname)) { alert('ইউজারনেম ইতিমধ্যে আছে'); return; }
+        let assigned = [];
+        tempSubjects.forEach(ts => {
+            let existing = assigned.find(a => a.class === ts.class);
+            if(existing) existing.subjects.push(ts.subject);
+            else assigned.push({ class: ts.class, subjects: [ts.subject] });
+        });
+        teachers.push({id:Date.now(), name, username:uname, password:pwd, assigned});
+        localStorage.setItem('teachers', JSON.stringify(teachers));
+        tempSubjects = [];
+        renderTeachers();
+        document.getElementById('tName').value = ''; document.getElementById('tUser').value = ''; document.getElementById('tPass').value = '';
+        alert('শিক্ষক যোগ করা হয়েছে');
+    };
+    window.changeTeacherPassById = function(id) { let newPass = prompt('নতুন পাসওয়ার্ড লিখুন (ন্যূনতম 6 অক্ষর):'); if(newPass && newPass.length>=6) { let t = teachers.find(t=>t.id===id); if(t) { t.password = newPass; localStorage.setItem('teachers',JSON.stringify(teachers)); alert('পাসওয়ার্ড পরিবর্তন করা হয়েছে'); renderTeachers(); } } else alert('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর'); };
+    window.delTeacher=function(id){ if(confirm('মুছবেন?')){ teachers=teachers.filter(t=>t.id!==id); localStorage.setItem('teachers',JSON.stringify(teachers)); renderTeachers(); } };
+    
+    // ফলাফল সম্পাদনা ট্যাব
+    function renderEditResult() {
+        let html = `<div class="form-card"><h3>✏️ ফলাফল সম্পাদনা করুন (প্রকাশিত ফলাফলও এডিট করা যাবে)</h3><div class="form-row">
+            <select id="editExam">${exams.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select>
+            <select id="editClass"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select>
+            <input type="number" id="editRoll" placeholder="রোল নং">
+            <button onclick="loadMarksForEdit()">🔍 লোড করুন</button>
+        </div><div id="editMarksArea"></div></div>`;
+        document.getElementById('editResultDiv').innerHTML = html;
+    }
+    window.loadMarksForEdit = function() {
+        let examId = document.getElementById('editExam').value, cls = document.getElementById('editClass').value, roll = parseInt(document.getElementById('editRoll').value);
+        if(!examId || !cls || !roll) { alert('সব তথ্য নির্বাচন করুন'); return; }
+        let subjects = subjectConfig[cls] || [];
+        let student = allStudents[cls]?.find(s => s.roll === roll);
+        if(!student) { alert('এই রোলের শিক্ষার্থী নেই'); return; }
+        let html = `<h4>${student.name} (রোল ${roll}) - ${subjects.length}টি বিষয়</h4>`;
+        subjects.forEach(sub => {
+            let currentMark = marks[`${examId}_${cls}_${sub}_${roll}`] || '';
+            html += `<div class="form-row"><div style="flex:2"><strong>${sub}</strong></div><div><input type="number" id="edit_${sub}" value="${currentMark}" min="0" max="100" placeholder="নম্বর"></div></div>`;
+        });
+        html += `<button onclick="saveEditedMarks('${examId}','${cls}',${roll})" class="info" style="margin-top:15px;">💾 সম্পাদিত মার্কস সংরক্ষণ করুন</button>`;
+        document.getElementById('editMarksArea').innerHTML = html;
+    };
+    window.saveEditedMarks = function(examId, cls, roll) {
+        let subjects = subjectConfig[cls] || [];
+        subjects.forEach(sub => {
+            let newMark = document.getElementById(`edit_${sub}`).value;
+            if(newMark !== undefined && newMark !== '') {
+                marks[`${examId}_${cls}_${sub}_${roll}`] = newMark;
+            }
+        });
+        localStorage.setItem('marks', JSON.stringify(marks));
+        alert('মার্কস সফলভাবে আপডেট করা হয়েছে!');
+        loadMarksForEdit();
+    };
+    
+    function renderPublish() { 
+        let html = `<div class="form-card"><div class="auto-publish-panel"><h4>⏰ অটো রেজাল্ট পাবলিশ</h4><div class="form-row"><input type="datetime-local" id="autoPublishDateTime" style="flex:1;"><button onclick="setAutoPublish()" class="info">সেট করুন</button><button onclick="clearAutoPublish()" class="warning">বাতিল করুন</button></div><div id="autoPublishStatus"></div></div><hr><select id="pubExam">${exams.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select><select id="pubClass"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select><button onclick="publishResult()">✅ প্রকাশ করুন</button><button onclick="publishAllClasses()" class="info">📢 সকল শ্রেণির ফলাফল প্রকাশ করুন</button></div>`; 
+        document.getElementById('publishDiv').innerHTML = html;
+        let autoTime = localStorage.getItem('autoPublishTime');
+        if(autoTime) document.getElementById('autoPublishStatus').innerHTML = `<div class="notice-item">⏰ অটো পাবলিশ সেট: ${new Date(autoTime).toLocaleString('bn-BD')}</div>`;
+    }
+    window.setAutoPublish = function() { let dt = document.getElementById('autoPublishDateTime').value; if(dt) { localStorage.setItem('autoPublishTime', dt); alert('অটো পাবলিশ সেট করা হয়েছে'); renderPublish(); } else alert('তারিখ ও সময় নির্বাচন করুন'); };
+    window.clearAutoPublish = function() { localStorage.removeItem('autoPublishTime'); renderPublish(); alert('অটো পাবলিশ বাতিল'); };
+    function checkAutoPublish() {
+        let autoTime = localStorage.getItem('autoPublishTime');
+        if(autoTime && new Date() >= new Date(autoTime)) {
+            let examId = parseInt(document.getElementById('pubExam')?.value);
+            if(examId) { publishAllClasses(); localStorage.removeItem('autoPublishTime'); renderPublish(); alert('অটো পাবলিশ সম্পন্ন হয়েছে'); }
+        }
+    }
+    window.publishResult = function() { let examId = parseInt(document.getElementById('pubExam').value), cls = document.getElementById('pubClass').value, exam = exams.find(e => e.id === examId); if(exam) { exam.open = true; localStorage.setItem('exams', JSON.stringify(exams)); publishedResults[`${examId}_${cls}`] = true; localStorage.setItem('publishedResults', JSON.stringify(publishedResults)); alert('প্রকাশিত হয়েছে'); renderPublish(); populateExamSelect(); } };
+    window.publishAllClasses = function() { let examId = parseInt(document.getElementById('pubExam').value); let exam = exams.find(e => e.id === examId); if(exam) { exam.open = true; localStorage.setItem('exams', JSON.stringify(exams)); alert('সকল শ্রেণির ফলাফল প্রকাশিত হয়েছে'); renderPublish(); populateExamSelect(); } };
+    setInterval(checkAutoPublish, 60000);
+    
+    function renderNotice() { let html = `<div class="form-card"><textarea id="noticeMsg" rows="2" placeholder="নোটিশ"></textarea><button onclick="addNotice()">যোগ করুন</button></div><div id="noticeList"></div>`; document.getElementById('noticeDiv').innerHTML=html; let nl=''; notices.forEach((n,i)=>{ nl+=`<div class="notice-item"><strong>${n.date}</strong><p>${n.message}</p><button onclick="deleteNotice(${i})" class="danger">🗑️</button></div>`; }); document.getElementById('noticeList').innerHTML=nl; }
+    window.addNotice = function() { let msg=document.getElementById('noticeMsg').value.trim(); if(msg){ notices.unshift({id:Date.now(),message:msg,date:getCurrentDateTimeAMPM()}); localStorage.setItem('notices',JSON.stringify(notices)); renderNotice(); loadNotices(); } };
+    window.deleteNotice = function(idx) { if(confirm('মুছবেন?')){ notices.splice(idx,1); localStorage.setItem('notices',JSON.stringify(notices)); renderNotice(); loadNotices(); } };
+    
+    function renderRoutine() { 
+        let days = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
+        let html = `<div class="form-card"><div class="form-row"><input type="date" id="routineDate"><select id="routineDay"><option>বার</option>${days.map(d=>`<option>${d}</option>`).join('')}</select><input type="time" id="routineTime"></div>
+        <div class="form-row"><select id="routineClassSelect" onchange="loadSubjectsForRoutine()"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select><select id="routineSubject"></select><input type="number" id="routineMarks" placeholder="পূর্ণমান"></div>
+        <div class="form-row"><input type="text" id="routineSyllabus" placeholder="সিলেবাস"></div><button onclick="addRoutine()">যোগ করুন</button></div><div id="routineList"></div>`;
+        document.getElementById('routineDiv').innerHTML = html;
+        loadSubjectsForRoutine();
+        let rl = '<h3>📋 রুটিন তালিকা</h3><div class="results-table"><table><thead><th>তারিখ</th><th>বার</th><th>সময়</th><th>বিষয়</th><th>শ্রেণি</th><th>পূর্ণমান</th><th>সিলেবাস</th><th>একশন</th></thead><tbody>';
+        examRoutines.forEach((r,i)=>{ rl+=`<tr><td>${r.date}</td><td>${r.day}</td><td>${r.time}</td><td>${r.subject}</td><td>${r.class}</td><td>${r.totalMarks}</td>}&\rdquo;:${r.syllabus||'-'}</td><td><button onclick="deleteRoutine(${i})" class="danger">🗑️</button></td></tr>`; });
+        rl+=`</tbody></table></div>`; document.getElementById('routineList').innerHTML=rl;
+    }
+    window.loadSubjectsForRoutine = function() {
+        let cls = document.getElementById('routineClassSelect').value;
+        let subjects = subjectConfig[cls] || subjectConfig['শিশু'];
+        let subSelect = document.getElementById('routineSubject');
+        subSelect.innerHTML = `<option>বিষয়</option>${subjects.map(s=>`<option>${s}</option>`).join('')}`;
+    };
+    window.addRoutine = function() { 
+        let r={ date:document.getElementById('routineDate').value, day:document.getElementById('routineDay').value, time:document.getElementById('routineTime').value, subject:document.getElementById('routineSubject').value, class:document.getElementById('routineClassSelect').value, totalMarks:document.getElementById('routineMarks').value, syllabus:document.getElementById('routineSyllabus').value }; 
+        if(r.date && r.day && r.subject && r.class) { examRoutines.push(r); localStorage.setItem('examRoutines',JSON.stringify(examRoutines)); renderRoutine(); alert('যোগ হয়েছে'); } else alert('তারিখ, বার ও বিষয় লিখুন'); 
+    };
+    window.deleteRoutine = function(idx) { if(confirm('মুছবেন?')){ examRoutines.splice(idx,1); localStorage.setItem('examRoutines',JSON.stringify(examRoutines)); renderRoutine(); } };
+    
+    function renderFees() { let html = `<div class="form-card"><div class="form-row"><select id="feeManageClass"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select><input type="number" id="feeManageRoll" placeholder="রোল"></div><div class="form-row"><input type="number" id="feeTotal" placeholder="মোট বেতন"><input type="number" id="feePaid" placeholder="পরিশোধিত"></div><button onclick="updateFees()">💾 আপডেট করুন</button></div><div id="feeSearchResult"></div>`; document.getElementById('feesDiv').innerHTML = html; }
+    window.updateFees = function() { let cls=document.getElementById('feeManageClass').value, roll=parseInt(document.getElementById('feeManageRoll').value), total=parseInt(document.getElementById('feeTotal').value)||0, paid=parseInt(document.getElementById('feePaid').value)||0; if(!roll)return; let studentName = getStudentName(cls, roll); fees[`${cls}_${roll}`] = { studentName, total, paid, due: total-paid, lastPayment: getCurrentDateTimeAMPM() }; localStorage.setItem('fees',JSON.stringify(fees)); alert(`✅ ${studentName} (রোল ${roll}) এর বেতনের তথ্য সংরক্ষিত`); document.getElementById('feeTotal').value=''; document.getElementById('feePaid').value=''; let sr = document.getElementById('feeSearchResult'); if(sr) sr.innerHTML = `<div class="form-card"><strong>${studentName}</strong> (রোল ${toBengaliNumerals(roll)})<br>মোট: ${total} | পরিশোধ: ${paid} | বকেয়া: ${total-paid}</div>`; };
+    
+    function renderPrintTab() { let html = `<div class="form-card"><select id="printExam">${exams.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select><select id="printClass"><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select><button onclick="adminPrintCombined()">🖨️ সম্মিলিত প্রিন্ট</button><button onclick="adminPrintIndividualCards()">🖨️ আলাদা কার্ড প্রিন্ট</button></div>`; document.getElementById('printDiv').innerHTML=html; }
+    
+    // ---------- অ্যাডমিন প্রিন্ট ফাংশন (ছোট ও একীভূত দোয়া বক্স) ----------
+    window.adminPrintCombined = function() { 
+        let examId = parseInt(document.getElementById('printExam').value), cls = document.getElementById('printClass').value;
+        let results = calculateResult(cls, examId);
+        if(results.length===0) { alert('কোনো ফলাফল নেই'); return; }
+        const settings = { class: cls, examType: exams.find(e=>e.id==examId)?.name || 'পরীক্ষা', year: new Date().getFullYear(), examName: '' };
+        const banglaYear = getBengaliYear(new Date().getFullYear());
+        const subjects = subjectConfig[cls] || [];
+        const totalStudents = results.length, passedStudents = results.filter(r => !r.hasFail).length, failedStudents = results.filter(r => r.hasFail).length, gpa5Students = results.filter(r => r.gpa == '5.00').length;
+        const passRate = ((passedStudents / totalStudents) * 100).toFixed(2), failRate = ((failedStudents / totalStudents) * 100).toFixed(2);
+        
+        const statsCard = `<div class="stats-mini-card"><strong>📊 পরীক্ষার সংক্ষিপ্ত তথ্য</strong><table>
+            <tr><th>মোট</th><td>${toBengaliNumerals(totalStudents)}</td></tr>
+            <tr><th>পাস</th><td>${toBengaliNumerals(passedStudents)}</td></tr>
+            <tr><th>ফেল</th><td>${toBengaliNumerals(failedStudents)}</td></tr>
+            <tr><th>GPA-5</th><td>${toBengaliNumerals(gpa5Students)}</td></tr>
+            <tr><th>পাসের হার</th><td>${toBengaliDecimal(passRate)}%</td></tr>
+            <tr><th>ফেলের হার</th><td>${toBengaliDecimal(failRate)}%</td></tr>
+            </table></div>`;
+        
+        const gradeCard = `<div class="grade-mini-card"><strong>📊 গ্রেডিং সিস্টেম</strong>
+            <table><tr><th>গ্রেড</th><th>নম্বর</th><th>GPA</th></tr>
+            <tr><td>A+</td><td>৮০-১০০</td><td>৫.০০</td></tr><tr><td>A</td><td>৭০-৭৯</td><td>৪.০০</td></tr>
+            <tr><td>A-</td><td>৬০-৬৯</td><td>৩.৫০</td></tr><tr><td>B</td><td>৫০-৫৯</td><td>৩.০০</td></tr>
+            <tr><td>C</td><td>৪০-৪৯</td><td>২.০০</td></tr><tr><td>D</td><td>৩৩-৩৯</td><td>১.০০</td></tr>
+            <tr><td>F</td><td>০-৩২</td><td>০.০০</td></tr></table><small>পাস নম্বর: ৩৩</small></div>`;
+        
+        const middleTitle = `<div class="middle-title"><div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+            <h2>📚 ক্বিরাতুল কোরআন ইসলামিয়া মাদ্রাসা</h2><h3>${cls} - ${settings.examType} ${banglaYear}</h3>
+            <p><small>বাংলাদেশ শিক্ষাবোর্ড গ্রেডিং সিস্টেম</small></p></div>`;
+        
+        let tableHtml = `<div class="combined-result-print"><div class="print-header-flex">${statsCard}${middleTitle}${gradeCard}</div>`;
+        tableHtml += `<table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse; margin-top:10px; font-size:11px;">
+            <thead><tr style="background:#2c3e50; color:white;"><th>রোল</th><th>নাম</th>${subjects.map(s=>`<th>${s}</th>`).join('')}<th>মোট</th><th>GPA</th><th>গ্রেড</th><th>মেধাক্রম</th><th>ফলাফল</th></tr></thead><tbody>`;
+        results.forEach(r => {
+            tableHtml += `<tr><td>${toBengaliNumerals(r.roll)}</td><td>${r.name}${r.marks.map(m=>`<td>${toBengaliNumerals(m.marks)}</td>`).join('')}
+            <td>${toBengaliNumerals(r.total)}</td><td>${r.gpa}</td><td><strong>${r.grade}</strong></td><td>${toBengaliNumerals(r.merit)}</td><td>${r.hasFail?'ফেল':'পাস'}</td></tr>`;
+        });
+        tableHtml += `<tr class="teacher-signature-row"><td colspan="2"><strong>শিক্ষকদের স্বাক্ষর</strong></td>${subjects.map(()=>`<td><div class="signature-box">(স্বাক্ষর)</div></td>`).join('')}<td colspan="5"></td></tr></tbody></table>`;
+        
+        const sortedMerit = [...results].sort((a,b)=>b.total - a.total);
+        const top3 = sortedMerit.slice(0,3);
+        let meritHtml = `<div><h5>🏆 মেধাবী শিক্ষার্থীগণ</h5>`;
+        top3.forEach((st,idx)=>{ const medal = idx===0?'🥇':idx===1?'🥈':'🥉'; const ordinal = getBengaliOrdinal(idx+1); meritHtml += `<p>${medal} ${ordinal} স্থান: ${st.name} (মোট ${toBengaliNumerals(st.total)})</p>`; });
+        meritHtml += `</div>`;
+        const generalHtml = `<div><h5>🎉 শুভেচ্ছা ও অভিনন্দন</h5><p>সকল শিক্ষার্থীকে জানাই আন্তরিক শুভেচ্ছা ও অভিনন্দন!</p></div>`;
+        tableHtml += `<div class="compact-congrats">${meritHtml}${generalHtml}</div>`;
+        
+        // ছোট একীভূত দোয়া ও শুভকামনা বক্স
+        tableHtml += `<div class="combined-dua-box">
+            <p>🤲 সবার জন্য দোয়া</p>
+            <span>اللَّهُمَّ انْفَعْنَا بِمَا عَلَّمْتَنَا وَعَلِّمْنَا مَا يَنْفَعُنَا وَزِدْنَا عِلْمًا</span>
+            <small>অর্থ: হে আল্লাহ! আমাদের যা শিখিয়েছ তা দ্বারা উপকৃত করো, উপকারী জ্ঞান দাও ও বৃদ্ধি করো।</small>
+        </div>`;
+        
+        const isAnnual = settings.examType === 'বার্ষিক';
+        const failedList = results.filter(r=>r.hasFail);
+        if(isAnnual && failedList.length>0){
+            let failedNames = failedList.map(r => `${r.name} (রোল ${toBengaliNumerals(r.roll)})`).join(', ');
+            tableHtml += `<div style="background:#ffe6e6; padding:6px; margin-top:10px; border-left:3px solid red; font-size:9px;"><strong>⚠️ ফেল শিক্ষার্থী:</strong> ${failedNames}<br><strong>বার্তা:</strong> মুহতামিমের সাথে যোগাযোগ করুন।</div>`;
+        } else if(isAnnual) tableHtml += `<div style="background:#d4edda; padding:6px; margin-top:10px;">🎉 সকল শিক্ষার্থী উত্তীর্ণ হয়েছে! অভিনন্দন।</div>`;
+        
+        tableHtml += `<div style="display:flex; justify-content:center; margin-top:15px;"><div><p>................................</p><p><strong>মুহতামিমের স্বাক্ষর</strong></p></div></div>
+            <div style="text-align:center; margin-top:8px; font-size:9px;">তারিখ: ${getCurrentDateTimeAMPM()}</div>
+            <div class="Developed-by" style="text-align:center; font-size:8px;">Developed by Tuhin-IT</div>`;
+        
+        const win = window.open('', '_blank');
+        win.document.write(`<!DOCTYPE html><html><head><title>সমন্বিত ফলাফল</title><link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet"><style>
+            @page{size:legal;margin:1cm;} *{font-family:'SolaimanLipi','Bangla',Arial;} body{padding:15px;}
+            .print-header-flex{display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px;}
+            .stats-mini-card,.grade-mini-card{background:#f8f9fa;border:1px solid #2a5298;border-radius:10px;padding:8px;}
+            .grade-mini-card table{width:100%;border-collapse:collapse;} .grade-mini-card th,.grade-mini-card td{padding:2px 4px;border:1px solid #ddd;text-align:center;}
+            .middle-title{text-align:center;flex:2;} .compact-congrats{display:flex;gap:12px;justify-content:space-between;margin:10px 0;}
+            .compact-congrats>div{flex:1;background:#fff9e6;border-radius:12px;padding:8px;text-align:center;}
+            .combined-dua-box{background:linear-gradient(135deg,#e8f0fe,#d4e4fc);padding:6px 10px;border-radius:12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+            @media print{body{padding:0;} *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body>${tableHtml}</body></html>`);
+        win.document.close();
+        win.print();
+    };
+    
+    window.adminPrintIndividualCards = function() { 
+        let examId = parseInt(document.getElementById('printExam').value), cls = document.getElementById('printClass').value;
+        let results = calculateResult(cls, examId);
+        if(results.length===0) { alert('কোনো শিক্ষার্থী নেই'); return; }
+        const settings = { class: cls, examType: exams.find(e=>e.id==examId)?.name || 'পরীক্ষা', year: new Date().getFullYear(), examName: '' };
+        const banglaYear = getBengaliYear(settings.year);
+        const examDisplay = `${settings.examType} ${banglaYear}${settings.examName ? ' ('+settings.examName+')' : ''}`;
+        let allCardsHtml = '';
+        results.forEach((student, index) => {
+            if (index % 4 === 0) {
+                if (index > 0) allCardsHtml += `</div>`;
+                allCardsHtml += `<div class="cards-page"><div class="card-grid">`;
+            }
+            const comment = getResultComment(student);
+            let meritText = '';
+            const meritNum = student.merit;
+            if (meritNum === 1) meritText = `১ম 🥇`;
+            else if (meritNum === 2) meritText = `২য় 🥈`;
+            else if (meritNum === 3) meritText = `৩য় 🥉`;
+            else meritText = `${getBengaliOrdinal(meritNum)}`;
+            allCardsHtml += `<div class="individual-card">
+                <div class="card-header"><h3>📚 ক্বিরাতুল কোরআন ইসলামিয়া মাদ্রাসা</h3><h4>${cls}</h4><p>পরীক্ষা: ${examDisplay}</p></div>
+                <div class="student-info"><span><strong>রোল:</strong> ${toBengaliNumerals(student.roll)}</span><span><strong>নাম:</strong> ${student.name}</span></div>
+                <table class="marks-table"><thead><th>বিষয়</th><th>নম্বর</th><th>গ্রেড</th></thead><tbody>${student.marks.map(m => { const g = calculateSubjectGrade(m.marks); return `<tr><td>${m.subject}</td><td>${toBengaliNumerals(m.marks)}</td><td>${g}</td></tr>`; }).join('')}</tbody></table>
+                <div style="display:flex; justify-content:space-between;"><span><strong>মোট:</strong> ${toBengaliNumerals(student.total)}</span><span><strong>GPA:</strong> ${student.gpa}</span><span><strong>গ্রেড:</strong> ${student.grade}</span></div>
+                <div class="merit-row"><strong>🏅 মেধাক্রম:</strong> ${meritText}</div>
+                <div class="result-message"><strong>📝 ফলাফল বিশ্লেষণ:</strong> ${comment}</div>
+                <div class="dua-box"><small>🤲 সবার জন্য দোয়া: "রব্বি জিদনী ইলমা"</small></div>
+                <div class="signature-area"><div>................................<br>মুহতামিমের স্বাক্ষর</div><div>তারিখ: ${getCurrentDateTimeAMPM()}</div></div>
+                <div class="developer-info">Developed by Tuhin-IT</div>
+            </div>`;
+            if (index === results.length - 1) allCardsHtml += `</div></div>`;
+        });
+        const win = window.open('', '_blank');
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>পৃথক রেজাল্ট কার্ড</title><link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet">
+            <style>*{font-family:'SolaimanLipi','Bangla',Arial;margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+            body{background:white;padding:0.5cm;} .cards-page{page-break-after:always;} .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+            .individual-card{border:1px solid #2a5298;border-radius:12px;padding:6px 8px;background:linear-gradient(145deg,#fffcf0,#ffffff);break-inside:avoid;}
+            .marks-table{width:100%;border-collapse:collapse;} .marks-table th,.marks-table td{border:1px solid #ddd;padding:2px;text-align:center;}
+            .merit-row{background:#fff3cd;border-radius:6px;padding:2px;margin:4px 0;}
+            .result-message{background:#e8f4fd;padding:3px;border-radius:6px;}
+            .dua-box{background:linear-gradient(135deg,#e8f0fe,#d4e4fc);border-radius:8px;padding:3px;text-align:center;}
+            @media print{@page{size:legal;margin:0.5cm;} body{padding:0;} .individual-card{break-inside:avoid;}}</style></head><body>${allCardsHtml}</body></html>`);
+        win.document.close();
+        win.print();
+    };
+    
+    // শিক্ষক প্যানেল ফাংশন (সংক্ষেপে)
+    function renderTeacherMarks() { let html = `<div class="form-card"><select id="teacherExam" onchange="loadTeacherSubjects()"><option>পরীক্ষা</option>${exams.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select><select id="teacherClass" onchange="loadTeacherSubjects()"><option>শ্রেণি</option><option>শিশু</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option></select><select id="teacherSubject" onchange="loadTeacherMarksInput()"><option>বিষয়</option></select><div id="teacherMarksInputArea"></div></div>`; document.getElementById('teacherMarksDiv').innerHTML = html; }
+    window.loadTeacherSubjects = function() { let cls = document.getElementById('teacherClass').value; let assignedClass = currentUser.assigned?.find(a => a.class === cls); let subSelect = document.getElementById('teacherSubject'); if(assignedClass) subSelect.innerHTML = `<option>বিষয়</option>${assignedClass.subjects.map(s=>`<option>${s}</option>`).join('')}`; else subSelect.innerHTML = '<option>আপনার এই শ্রেণিতে বিষয় নেই</option>'; };
+    window.loadTeacherMarksInput = function() { let examId = document.getElementById('teacherExam').value, cls = document.getElementById('teacherClass').value, sub = document.getElementById('teacherSubject').value; if(!examId||!cls||!sub) return; let studentsList = allStudents[cls] || []; if(studentsList.length===0){ document.getElementById('teacherMarksInputArea').innerHTML='<div>শিক্ষার্থী নেই</div>'; return; } let html = `<h4>${sub} মার্কস দিন</h4>`; studentsList.forEach(s=>{ let val = marks[`${examId}_${cls}_${sub}_${s.roll}`] || ''; html += `<div class="form-row"><div>${s.name} (রোল ${toBengaliNumerals(s.roll)})</div><div><input type="number" id="mark_${s.roll}" value="${val}" min="0" max="100"></div></div>`; }); html += `<button onclick="submitTeacherMarks()">📤 রিকোয়েস্ট পাঠান</button>`; document.getElementById('teacherMarksInputArea').innerHTML = html; };
+    window.submitTeacherMarks = function() { let examId = document.getElementById('teacherExam').value, cls = document.getElementById('teacherClass').value, sub = document.getElementById('teacherSubject').value; if(!examId||!cls||!sub) return; let studentsList = allStudents[cls] || []; studentsList.forEach(s=>{ let val = document.getElementById(`mark_${s.roll}`)?.value; if(val!==undefined) marks[`${examId}_${cls}_${sub}_${s.roll}`] = val; }); localStorage.setItem('marks', JSON.stringify(marks)); requests.push({ id:Date.now(), examId:parseInt(examId), class:cls, subject:sub, teacherId:currentUser.id, teacherName:currentUser.name, timestamp:getCurrentDateTimeAMPM(), status:'pending' }); localStorage.setItem('requests', JSON.stringify(requests)); alert('রিকোয়েস্ট পাঠানো হয়েছে'); renderTeacherHistory(); };
+    function renderTeacherHistory() { let myRequests = requests.filter(r => r.teacherId === currentUser.id); let html = '<h3>আপনার রিকোয়েস্টের ইতিহাস</h3>'; myRequests.forEach(r=>{ html += `<div class="request-item"><div><strong>${r.class} - ${r.subject}</strong><br>${r.timestamp}</div><div><span class="status-badge status-${r.status}">${r.status==='pending'?'⏳ অপেক্ষমাণ':(r.status==='approved'?'✅ অনুমোদিত':'❌ প্রত্যাখ্যাত')}</span></div></div>`; }); document.getElementById('teacherHistoryDiv').innerHTML = html; }
+    window.showTeacherTab = function(tab) { document.getElementById('teacherMarksTab').classList.toggle('active', tab==='marks'); document.getElementById('teacherHistoryTab').classList.toggle('active', tab==='history'); if(tab==='marks') renderTeacherMarks(); else renderTeacherHistory(); };
+    
+    window.showAdminTab = function(tab) { document.querySelectorAll('#adminPanel .tab-content').forEach(t=>t.classList.remove('active')); document.getElementById(`tab-${tab}`).classList.add('active'); if(tab==='students') renderStudents(); if(tab==='exams') renderExams(); if(tab==='teachers') renderTeachers(); if(tab==='requests') renderRequests(); if(tab==='editResult') renderEditResult(); if(tab==='publish') renderPublish(); if(tab==='notice') renderNotice(); if(tab==='routine') renderRoutine(); if(tab==='fees') renderFees(); if(tab==='print') renderPrintTab(); };
+    window.logout = function(){ location.reload(); };
+    
+    populateExamSelect(); loadNotices(); loadPublicResult();
+})();
+</script>
+</body>
+</html>
